@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panic Mode – Smart Deadline Planner</title>
+  <meta name="description" content="Panic Mode is a smart deadline planner with live countdowns, focus mode, and urgency alerts.">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" data-icon="bolt" data-size="20"></span>
+        <div><strong>Panic Mode</strong><small>Smart Deadline Planner</small></div>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <button class="nav-item" data-view-link data-action="goto" data-view="dashboard"><span data-icon="grid"></span><span>Dashboard</span></button>
+        <button class="nav-item" data-view-link data-action="goto" data-view="tasks"><span data-icon="list"></span><span>Tasks</span><span class="nav-count" id="navTaskCount">0</span></button>
+        <button class="nav-item" data-view-link data-action="goto" data-view="focus"><span data-icon="target"></span><span>Focus Mode</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="btn btn-primary" data-action="new-task"><span data-icon="plus" data-size="16"></span>New task</button>
+        <div class="sidebar-card">
+          <p>New task <kbd>N</kbd></p>
+          <p>Search <kbd>/</kbd></p>
+          <p>Close dialogs <kbd>Esc</kbd></p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="viewTitle">Dashboard</h1>
+          <p id="viewSub"></p>
+        </div>
+        <label class="search">
+          <span data-icon="search" data-size="16"></span>
+          <span class="sr-only">Search tasks</span>
+          <input id="globalSearch" type="search" placeholder="Search tasks…" autocomplete="off" maxlength="80">
+        </label>
+        <div class="topbar-actions">
+          <div class="bell-wrap">
+            <button id="bellBtn" class="icon-btn" data-action="toggle-alerts" aria-label="Deadline alerts" aria-expanded="false" aria-controls="alertsPanel">
+              <span data-icon="bell"></span>
+              <span id="bellBadge" class="bell-badge" hidden></span>
+            </button>
+            <div id="alertsPanel" class="alerts-panel" hidden></div>
+          </div>
+          <button class="btn btn-primary topbar-add" data-action="new-task" aria-label="New task"><span data-icon="plus" data-size="16"></span><span>New task</span></button>
+        </div>
+      </header>
+      <main id="view" class="view"></main>
+    </div>
+  </div>
+
+  <dialog id="taskDialog" class="dialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm" novalidate>
+      <header class="dialog-head">
+        <div>
+          <h2 id="taskDialogTitle">New task</h2>
+          <p id="taskDialogSub"></p>
+        </div>
+        <button type="button" class="icon-btn icon-btn-sm" data-action="close-dialog" aria-label="Close"><span data-icon="x" data-size="16"></span></button>
+      </header>
+
+      <div class="field">
+        <label for="fTitle">Title</label>
+        <input class="input" id="fTitle" name="title" maxlength="80" autocomplete="off" placeholder="e.g. Submit physics lab report" aria-describedby="eTitle">
+        <div class="field-foot"><span class="error" id="eTitle" role="alert"></span><span class="counter" id="cTitle">0/80</span></div>
+      </div>
+
+      <div class="field">
+        <label for="fDesc">Description <span class="opt">(optional)</span></label>
+        <textarea class="input" id="fDesc" name="description" maxlength="300" rows="3" placeholder="Add details, links, or the next step…" aria-describedby="eDesc"></textarea>
+        <div class="field-foot"><span class="error" id="eDesc" role="alert"></span><span class="counter" id="cDesc">0/300</span></div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Priority</legend>
+        <div class="segmented">
+          <label class="seg seg-high"><input type="radio" name="priority" value="high"><span>High</span></label>
+          <label class="seg seg-medium"><input type="radio" name="priority" value="medium" checked><span>Medium</span></label>
+          <label class="seg seg-low"><input type="radio" name="priority" value="low"><span>Low</span></label>
+        </div>
+        <span class="error" id="ePriority" role="alert"></span>
+      </fieldset>
+
+      <div class="field">
+        <label for="fDeadline">Deadline</label>
+        <input class="input" id="fDeadline" name="deadline" type="datetime-local" aria-describedby="eDeadline">
+        <div class="quick-picks" aria-label="Quick deadline presets">
+          <button type="button" class="chip" data-quick="3h">In 3 hours</button>
+          <button type="button" class="chip" data-quick="tonight">Tonight 11:59 PM</button>
+          <button type="button" class="chip" data-quick="tomorrow">Tomorrow 9 AM</button>
+          <button type="button" class="chip" data-quick="week">In 1 week</button>
+        </div>
+        <span class="error" id="eDeadline" role="alert"></span>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-action="close-dialog">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitBtn">Create task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" class="dialog dialog-sm" aria-labelledby="confirmTitle">
+    <form>
+      <span class="confirm-icon" data-icon="trash" data-size="20"></span>
+      <div>
+        <h2 id="confirmTitle" class="card-title" style="font-size:20px">Delete this task?</h2>
+        <p id="confirmText" class="confirm-text"></p>
+      </div>
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-ghost" data-confirm="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" data-confirm="confirm">Delete task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
